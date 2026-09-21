@@ -18,6 +18,8 @@ register_driver(compatibility_strings "samsung,exynos4210-uart" PREFIX src/drive
                 CFILES "exynos4210-uart.c")
 register_driver(compatibility_strings "qcom,msm-uartdm" PREFIX src/drivers/serial
                 CFILES "msm-uartdm.c")
+register_driver(compatibility_strings "qcom,geni-debug-uart" PREFIX src/drivers/serial
+                CFILES "qcom-geni.c")
 register_driver(compatibility_strings "xlnx,xuartps" PREFIX src/drivers/serial CFILES "xuartps.c")
 register_driver(compatibility_strings "amlogic,meson-gx-uart" PREFIX src/drivers/serial
                 CFILES "meson-gx-uart.c")

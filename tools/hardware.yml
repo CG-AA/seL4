@@ -201,6 +201,16 @@ devices:
         macro: CONFIG_PRINTING
         user: true
         kernel_size: 0x1000
+  # Qualcomm GENI debug UART. The command, FIFO, status, and parameter
+  # registers span more than the first page of the serial-engine window.
+  - compatible:
+      - qcom,geni-debug-uart
+    regions:
+      - index: 0
+        kernel: UART_PPTR
+        macro: CONFIG_PRINTING
+        user: true
+        kernel_size: 0x4000
 
   # SiFive U54/U74 PLIC (HiFive, Polarfire)
   - compatible:

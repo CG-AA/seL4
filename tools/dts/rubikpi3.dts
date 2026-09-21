@@ -1,0 +1,71 @@
+/dts-v1/;
+
+/ {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    compatible = "thundercomm,rubikpi3", "qcom,qcs6490";
+    model = "Thundercomm RUBIK Pi 3 V02";
+    interrupt-parent = <&gic>;
+
+    aliases {
+        serial0 = &uart0;
+    };
+
+    chosen {
+        stdout-path = "serial0:115200n8";
+    };
+
+    cpus {
+        #address-cells = <2>;
+        #size-cells = <0>;
+
+        cpu@0 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a55";
+            reg = <0 0>;
+            enable-method = "psci";
+        };
+    };
+
+    /*
+     * Conservative continuous window from the firmware-final memory node.
+     * The first 84 MiB of that observed window remains outside seL4. The
+     * fixed-link kexec Image and its temporary DTB/purgatory segments occupy
+     * bounded addresses inside this window only until the loader enters seL4;
+     * they do not overlap the loader's payload copy destinations. Other
+     * observed ranges are intentionally withheld until separately qualified.
+     */
+    memory@a0200000 {
+        device_type = "memory";
+        reg = <0 0xa0200000 0 0x19500000>;
+    };
+
+    psci {
+        compatible = "arm,psci-1.0";
+        method = "smc";
+    };
+
+    timer {
+        compatible = "arm,armv8-timer";
+        interrupts = <1 13 8>, <1 14 8>, <1 11 8>, <1 10 8>;
+    };
+
+    gic: interrupt-controller@17a00000 {
+        compatible = "arm,gic-v3";
+        reg = <0 0x17a00000 0 0x10000>,
+              <0 0x17a60000 0 0x100000>;
+        interrupts = <1 9 8>;
+        #interrupt-cells = <3>;
+        interrupt-controller;
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+    };
+
+    uart0: serial@994000 {
+        compatible = "qcom,geni-debug-uart";
+        reg = <0 0x00994000 0 0x4000>;
+        interrupts = <0 0x25e 4>;
+        status = "okay";
+    };
+};
