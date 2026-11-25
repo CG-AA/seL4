@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Copyright 2026, Slime OS contributors
+ *
+ * The nodes the seL4 kernel reads for the Radxa Dragon Q6A, with the values
+ * mainline Linux gives them in arch/arm64/boot/dts/qcom/kodiak.dtsi and
+ * qcs6490-radxa-dragon-q6a.dts (v6.19). Linux describes the memory node with
+ * a size of zero for the firmware to fill in; the kernel's memory is in
+ * src/plat/qcs6490/overlay-dragon-q6a.dts instead.
+ */
+
+/dts-v1/;
+
+/ {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    compatible = "radxa,dragon-q6a", "qcom,qcm6490";
+    model = "Radxa Dragon Q6A";
+    interrupt-parent = <&intc>;
+
+    aliases {
+        serial0 = &uart5;
+    };
+
+    chosen {
+        stdout-path = "serial0:115200n8";
+    };
+
+    cpus {
+        #address-cells = <2>;
+        #size-cells = <0>;
+
+        cpu@0 {
+            device_type = "cpu";
+            compatible = "qcom,kryo";
+            reg = <0x0 0x0>;
+            enable-method = "psci";
+        };
+    };
+
+    psci {
+        compatible = "arm,psci-1.0";
+        method = "smc";
+    };
+
+    timer {
+        compatible = "arm,armv8-timer";
+        interrupts = <1 13 8>, <1 14 8>, <1 11 8>, <1 10 8>;
+    };
+
+    intc: interrupt-controller@17a00000 {
+        compatible = "arm,gic-v3";
+        reg = <0x0 0x17a00000 0x0 0x10000>,
+              <0x0 0x17a60000 0x0 0x100000>;
+        interrupts = <1 9 8>;
+        #interrupt-cells = <3>;
+        interrupt-controller;
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+    };
+
+    uart5: serial@994000 {
+        compatible = "qcom,geni-debug-uart";
+        reg = <0x0 0x00994000 0x0 0x4000>;
+        interrupts = <0 606 4>;
+        status = "okay";
+    };
+};

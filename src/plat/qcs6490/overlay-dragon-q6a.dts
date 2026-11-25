@@ -1,0 +1,33 @@
+/*
+ * Copyright 2026, Slime OS contributors
+ *
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
+
+/ {
+    chosen {
+        seL4,elfloader-devices =
+            "serial0",
+            &{/psci},
+            &{/timer};
+
+        seL4,kernel-devices =
+            "serial0",
+            &{/interrupt-controller@17a00000},
+            &{/timer};
+    };
+
+    /*
+     * The board's firmware fills in the size of the memory node it hands to
+     * an operating system and keeps several ranges of that memory for itself,
+     * so the kernel cannot take its RAM from the board's own description.
+     * This is one 2 GiB range the firmware reports as free on every boot
+     * observed: its UEFI memory map lists 0xfffff000..0x180000000 as
+     * conventional memory. A loader started by that firmware checks the map
+     * again before it leaves boot services.
+     */
+    memory@100000000 {
+        device_type = "memory";
+        reg = <0x1 0x00000000 0x0 0x80000000>;
+    };
+};
